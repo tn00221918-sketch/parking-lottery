@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>停車位抽籤工具 v2</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --line:#d9e2ec;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --ok-bg:#dcfce7;
+      --ok-text:#166534;
+      --warn-bg:#fee2e2;
+      --warn-text:#991b1b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    .container{
+      max-width:1000px;
+      margin:0 auto;
+      padding:16px;
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:28px;
+    }
+    .subtitle{
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:16px;
+      box-shadow:0 4px 14px rgba(0,0,0,.04);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+    @media (min-width:900px){
+      .grid-2{grid-template-columns:1fr 1fr;}
+    }
+    label{
+      display:block;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    textarea,input,select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      font-size:16px;
+      background:#fff;
+    }
+    textarea{
+      min-height:220px;
+      resize:vertical;
+    }
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+    button{
+      border:none;
+      border-radius:12px;
+      padding:11px 14px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      background:var(--primary);
+      color:#fff;
+    }
+    button:hover{background:var(--primary-dark)}
+    .btn-secondary{
+      background:#eef2ff;
+      color:#1e3a8a;
+    }
+    .btn-export{
+      background:#dcfce7;
+      color:#166534;
+    }
+    .btn-danger{
+      background:#fee2e2;
+      color:#991b1b;
+    }
+    .help{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
+    }
+    .status{
+      margin-top:12px;
+      background:#eff6ff;
+      color:#1e3a8a;
+      border-radius:12px;
+      padding:12px;
+      white-space:pre-line;
+    }
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:12px;
+      max-height:60vh;
+      background:#fff;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:560px;
+    }
+    th,td{
+      padding:10px 8px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      vertical-align:top;
+      word-break:break-word;
+    }
+    th{
+      background:#f8fafc;
+      position:sticky;
+      top:0;
+    }
+    tr.selected{
+      background:#eff6ff;
+    }
+    .tag{
+      display:inline-block;
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:12px;
+      font-weight:700;
+    }
+    .tag.ok{
+      background:var(--ok-bg);
+      color:var(--ok-text);
+    }
+    .tag.warn{
+      background:var(--warn-bg);
+      color:var(--warn-text);
+    }
+    .footer{
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      padding:10px 0 24px;
+    }
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>停車位抽籤工具 v2</h1>
+    <div class="subtitle">單一靜態 HTML 檔，手機與電腦瀏覽器都可直接開啟。</div>
+
+    <div class="card">
+      <div class="grid grid-2">
+        <div>
+          <label for="households">戶號名單（每行一戶）</label>
+          <textarea id="households" placeholder="例如：
+A1-01
+A1-02
+A2-01"></textarea>
+          <div class="row">
+            <button type="button" class="btn-secondary" id="demoBtn">載入示範資料</button>
+            <button type="button" class="btn-secondary" id="clearHouseholdsBtn">清空戶號</button>
+          </div>
+        </div>
+        <div>
+          <label for="slots">車位名單（每行一格）</label>
+          <textarea id="slots" placeholder="例如：
+B2-001
+B2-002
+B2-003"></textarea>
+          <div class="row">
+            <button type="button" class="btn-secondary" id="clearSlotsBtn">清空車位</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div>
+          <label for="seed">隨機種子（可空白）</label>
+          <input id="seed" type="text" placeholder="填整數可重現相同抽籤結果">
+          <div class="help">例如：20260423</div>
+        </div>
+        <div>
+          <label for="mode">抽籤模式</label>
+          <select id="mode">
+            <option value="slot-random">車位亂數分配給戶別</option>
+            <option value="house-random">戶別亂數排序後依車位順序配發</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" id="drawBtn">開始抽籤</button>
+        <button type="button" class="btn-secondary" id="rerollBtn">重抽選取戶</button>
+        <button type="button" class="btn-export" id="exportBtn">匯出 CSV</button>
+        <button type="button" class="btn-secondary" id="saveBtn">儲存 JSON</button>
+        <button type="button" class="btn-secondary" id="loadBtn">載入 JSON</button>
+        <input type="file" id="jsonInput" class="hidden" accept=".json,application/json">
+      </div>
+
+      <div id="status" class="status">尚未抽籤。</div>
+    </div>
+
+    <div class="card">
+      <label>抽籤結果</label>
+      <div class="help">點一下表格列可選取，之後可按「重抽選取戶」。</div>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:72px;">序號</th>
+              <th>戶號</th>
+              <th>車位</th>
+              <th style="width:96px;">狀態</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr><td colspan="4">目前沒有資料。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">本工具在本機瀏覽器執行，不需伺服器。</div>
+  </div>
+
+  <script>
+    const householdsEl = document.getElementById('households');
+    const slotsEl = document.getElementById('slots');
+    const seedEl = document.getElementById('seed');
+    const modeEl = document.getElementById('mode');
+    const resultBody = document.getElementById('resultBody');
+    const statusEl = document.getElementById('status');
+    const jsonInput = document.getElementById('jsonInput');
+
+    let results = [];
+    let selectedIndex = -1;
+    let allSlots = [];
+
+    function parseLines(text){
+      return text.split(/\r?\n/).map(v => v.trim()).filter(Boolean);
+    }
+
+    function findDuplicates(arr){
+      const map = {};
+      const dup = [];
+      for(const item of arr){
+        map[item] = (map[item] || 0) + 1;
+      }
+      for(const key in map){
+        if(map[key] > 1) dup.push(key);
+      }
+      return dup;
+    }
+
+    function hashString(str){
+      let h = 2166136261;
+      for(let i = 0; i < str.length; i++){
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function seededRandom(seed){
+      let state = seed >>> 0;
+      return function(){
+        state += 0x6D2B79F5;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getRandomFn(seedText){
+      if(seedText === '') return Math.random;
+      return seededRandom(hashString(seedText));
+    }
+
+    function shuffle(arr, randFn){
+      const a = arr.slice();
+      for(let i = a.length - 1; i > 0; i--){
+        const j = Math.floor(randFn() * (i + 1));
+        const tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    function setStatus(msg){
+      statusEl.textContent = msg;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    function renderResults(){
+      if(results.length === 0){
+        resultBody.innerHTML = '<tr><td colspan="4">目前沒有資料。</td></tr>';
+        return;
+      }
+
+      let html = '';
+      for(let i = 0; i < results.length; i++){
+        const r = results[i];
+        html += '<tr data-index="' + i + '"' + (i === selectedIndex ? ' class="selected"' : '') + '>';
+        html += '<td>' + r.seq + '</td>';
+        html += '<td>' + escapeHtml(r.household) + '</td>';
+        html += '<td>' + escapeHtml(r.slot) + '</td>';
+        html += '<td>' + (r.slot === '未分配'
+          ? '<span class="tag warn">未分配</span>'
+          : '<span class="tag ok">已分配</span>') + '</td>';
+        html += '</tr>';
+      }
+      resultBody.innerHTML = html;
+
+      const rows = resultBody.querySelectorAll('tr[data-index]');
+      rows.forEach(row => {
+        row.addEventListener('click', function(){
+          selectedIndex = parseInt(this.getAttribute('data-index'), 10);
+          renderResults();
+        });
+      });
+    }
+
+    function runDraw(){
+      const households = parseLines(householdsEl.value);
+      const slots = parseLines(slotsEl.value);
+      const seedText = seedEl.value.trim();
+
+      if(households.length === 0){
+        alert('請先輸入戶號名單。');
+        return;
+      }
+      if(slots.length === 0){
+        alert('請先輸入車位名單。');
+        return;
+      }
+
+      const dupHouseholds = findDuplicates(households);
+      const dupSlots = findDuplicates(slots);
+
+      if(dupHouseholds.length || dupSlots.length){
+        let msg = '';
+        if(dupHouseholds.length) msg += '戶號重複：' + dupHouseholds.join('、') + '\n';
+        if(dupSlots.length) msg += '車位重複：' + dupSlots.join('、');
+        alert(msg);
+        return;
+      }
+
+      if(seedText !== '' && !/^-?\d+$/.test(seedText)){
+        alert('隨機種子請填整數，或留空。');
+        return;
+      }
+
+      const randFn = getRandomFn(seedText);
+      const mode = modeEl.value;
+      allSlots = slots.slice();
+      selectedIndex = -1;
+      results = [];
+
+      if(mode === 'slot-random'){
+        const shuffledSlots = shuffle(slots, randFn);
+        households.forEach((household, idx) => {
+          results.push({
+            seq: idx + 1,
+            household: household,
+            slot: idx < shuffledSlots.length ? shuffledSlots[idx] : '未分配'
+          });
+        });
+      } else {
+        const shuffledHouseholds = shuffle(households, randFn);
+        shuffledHouseholds.forEach((household, idx) => {
+          results.push({
+            seq: idx + 1,
+            household: household,
+            slot: idx < slots.length ? slots[idx] : '未分配'
+          });
+        });
+      }
+
+      const assigned = results.filter(r => r.slot !== '未分配').length;
+      setStatus('抽籤完成。\n共 ' + households.length + ' 戶，已分配 ' + assigned + ' 格車位，未分配 ' + (households.length - assigned) + ' 戶。');
+      renderResults();
+    }
+
+    function rerollSelected(){
+      if(results.length === 0){
+        alert('目前沒有抽籤結果。');
+        return;
+      }
+      if(selectedIndex < 0 || selectedIndex >= results.length){
+        alert('請先選取一筆要重抽的戶別。');
+        return;
+      }
+
+      const current = results[selectedIndex];
+      const usedSlots = new Set();
+      results.forEach((r, idx) => {
+        if(idx !== selectedIndex && r.slot !== '未分配'){
+          usedSlots.add(r.slot);
+        }
+      });
+
+      const available = allSlots.filter(slot => !usedSlots.has(slot));
+      if(available.length === 0){
+        alert('目前沒有可用車位可重抽。');
+        return;
+      }
+
+      let randFn = Math.random;
+      const seedText = seedEl.value.trim();
+      if(seedText !== ''){
+        randFn = getRandomFn(seedText + '_' + Date.now());
+      }
+
+      const picked = available[Math.floor(randFn() * available.length)];
+      const oldSlot = current.slot;
+      current.slot = picked;
+      renderResults();
+      setStatus('已重抽。\n戶號：' + current.household + '\n原車位：' + oldSlot + '\n新車位：' + picked);
+    }
+
+    function csvCell(v){
+      const s = String(v == null ? '' : v);
+      if(/[",\r\n]/.test(s)){
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function exportCsv(){
+      if(results.length === 0){
+        alert('目前沒有資料可匯出。');
+        return;
+      }
+      const rows = [['序號','戶號','車位','狀態']];
+      results.forEach(r => {
+        rows.push([r.seq, r.household, r.slot, r.slot === '未分配' ? '未分配' : '已分配']);
+      });
+      const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '停車位抽籤結果_v2.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveJson(){
+      const data = {
+        version: 2,
+        householdsText: householdsEl.value,
+        slotsText: slotsEl.value,
+        seed: seedEl.value,
+        mode: modeEl.value,
+        results: results
+      };
+      const text = JSON.stringify(data, null, 2);
+      const blob = new Blob([text], {type:'application/json;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '停車位抽籤專案_v2.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadJsonFile(file){
+      const reader = new FileReader();
+      reader.onload = function(){
+        try{
+          const data = JSON.parse(reader.result);
+          householdsEl.value = data.householdsText || '';
+          slotsEl.value = data.slotsText || '';
+          seedEl.value = data.seed || '';
+          modeEl.value = data.mode || 'slot-random';
+          results = Array.isArray(data.results) ? data.results : [];
+          allSlots = parseLines(slotsEl.value);
+          selectedIndex = -1;
+          renderResults();
+          setStatus('已載入 JSON 專案。');
+        }catch(e){
+          alert('JSON 載入失敗，檔案格式不正確。');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    document.getElementById('demoBtn').addEventListener('click', function(){
+      householdsEl.value = ['A1-01','A1-02','A1-03','A1-05','A2-01','B1-02'].join('\n');
+      slotsEl.value = ['B2-001','B2-002','B2-003','B2-005'].join('\n');
+      seedEl.value = '20260423';
+      modeEl.value = 'slot-random';
+      setStatus('已載入示範資料。');
+    });
+
+    document.getElementById('clearHouseholdsBtn').addEventListener('click', function(){
+      householdsEl.value = '';
+    });
+
+    document.getElementById('clearSlotsBtn').addEventListener('click', function(){
+      slotsEl.value = '';
+    });
+
+    document.getElementById('drawBtn').addEventListener('click', runDraw);
+    document.getElementById('rerollBtn').addEventListener('click', rerollSelected);
+    document.getElementById('exportBtn').addEventListener('click', exportCsv);
+    document.getElementById('saveBtn').addEventListener('click', saveJson);
+    document.getElementById('loadBtn').addEventListener('click', function(){
+      jsonInput.value = '';
+      jsonInput.click();
+    });
+
+    jsonInput.addEventListener('change', function(e){
+      const file = e.target.files && e.target.files[0];
+      if(file) loadJsonFile(file);
+    });
+  </script>
+</body>
+</html>
