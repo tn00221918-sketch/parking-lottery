@@ -1,555 +1,1072 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>停車位抽籤工具 v2</title>
-  <style>
-    :root{
-      --bg:#f5f7fb;
-      --card:#ffffff;
-      --line:#d9e2ec;
-      --text:#1f2937;
-      --muted:#6b7280;
-      --primary:#2563eb;
-      --primary-dark:#1d4ed8;
-      --ok-bg:#dcfce7;
-      --ok-text:#166534;
-      --warn-bg:#fee2e2;
-      --warn-text:#991b1b;
-    }
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-      background:var(--bg);
-      color:var(--text);
-      line-height:1.5;
-    }
-    .container{
-      max-width:1000px;
-      margin:0 auto;
-      padding:16px;
-    }
-    h1{
-      margin:0 0 8px;
-      font-size:28px;
-    }
-    .subtitle{
-      color:var(--muted);
-      margin-bottom:16px;
-    }
-    .card{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:16px;
-      padding:16px;
-      margin-bottom:16px;
-      box-shadow:0 4px 14px rgba(0,0,0,.04);
-    }
-    .grid{
-      display:grid;
-      grid-template-columns:1fr;
-      gap:16px;
-    }
-    @media (min-width:900px){
-      .grid-2{grid-template-columns:1fr 1fr;}
-    }
-    label{
-      display:block;
-      font-weight:700;
-      margin-bottom:6px;
-    }
-    textarea,input,select{
-      width:100%;
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:12px;
-      font-size:16px;
-      background:#fff;
-    }
-    textarea{
-      min-height:220px;
-      resize:vertical;
-    }
-    .row{
-      display:flex;
-      flex-wrap:wrap;
-      gap:10px;
-      margin-top:12px;
-    }
-    button{
-      border:none;
-      border-radius:12px;
-      padding:11px 14px;
-      font-size:15px;
-      font-weight:700;
-      cursor:pointer;
-      background:var(--primary);
-      color:#fff;
-    }
-    button:hover{background:var(--primary-dark)}
-    .btn-secondary{
-      background:#eef2ff;
-      color:#1e3a8a;
-    }
-    .btn-export{
-      background:#dcfce7;
-      color:#166534;
-    }
-    .btn-danger{
-      background:#fee2e2;
-      color:#991b1b;
-    }
-    .help{
-      color:var(--muted);
-      font-size:13px;
-      margin-top:6px;
-    }
-    .status{
-      margin-top:12px;
-      background:#eff6ff;
-      color:#1e3a8a;
-      border-radius:12px;
-      padding:12px;
-      white-space:pre-line;
-    }
-    .table-wrap{
-      overflow:auto;
-      border:1px solid var(--line);
-      border-radius:12px;
-      max-height:60vh;
-      background:#fff;
-    }
-    table{
-      width:100%;
-      border-collapse:collapse;
-      min-width:560px;
-    }
-    th,td{
-      padding:10px 8px;
-      border-bottom:1px solid var(--line);
-      text-align:left;
-      vertical-align:top;
-      word-break:break-word;
-    }
-    th{
-      background:#f8fafc;
-      position:sticky;
-      top:0;
-    }
-    tr.selected{
-      background:#eff6ff;
-    }
-    .tag{
-      display:inline-block;
-      border-radius:999px;
-      padding:4px 10px;
-      font-size:12px;
-      font-weight:700;
-    }
-    .tag.ok{
-      background:var(--ok-bg);
-      color:var(--ok-text);
-    }
-    .tag.warn{
-      background:var(--warn-bg);
-      color:var(--warn-text);
-    }
-    .footer{
-      text-align:center;
-      color:var(--muted);
-      font-size:12px;
-      padding:10px 0 24px;
-    }
-    .hidden{display:none}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>機車位抽籤系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --border2: #444c56;
+  --gold: #f0b429;
+  --gold2: #d97706;
+  --blue: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --purple: #bc8cff;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #484f58;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(88,166,255,0.07), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(240,180,41,0.06), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.view { display: none; position: relative; z-index: 1; }
+.view.active { display: block; }
+
+/* ===== TABS ===== */
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab-bar-inner {
+  display: flex;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 16px;
+}
+.tab-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  padding: 14px 20px 14px 0;
+  border-right: 1px solid var(--border);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.tab {
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+  user-select: none;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 80px; }
+
+/* ===== SECTION ===== */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ===== GRID ===== */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ===== BUILDING GENERATOR ===== */
+.bldg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.bldg-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.bldg-card:hover { border-color: var(--border2); }
+.bldg-card.selected { border-color: var(--gold); background: rgba(240,180,41,0.07); }
+.bldg-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+.bldg-info { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.bldg-count { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 6px; }
+
+.floor-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.floor-row label { font-size: 13px; color: var(--text2); min-width: 70px; }
+.floor-input {
+  width: 72px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+  text-align: center;
+}
+.floor-input:focus { outline: none; border-color: var(--blue); }
+
+.unit-toggle-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.unit-toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.unit-toggle:hover { border-color: var(--border2); color: var(--text); }
+.unit-toggle.on { background: var(--gold); border-color: var(--gold); color: #1a0f00; }
+
+.preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+.preview-badge strong { color: var(--text); }
+
+.btn-gen {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1a0f00;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-gen:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ===== TEXTAREA ===== */
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Noto Sans TC', monospace;
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.9;
+  transition: border-color 0.15s;
+}
+textarea:focus { outline: none; border-color: var(--blue); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn-danger { background: rgba(248,81,73,0.12); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+.btn-danger:hover { background: rgba(248,81,73,0.22); }
+.btn-blue { background: rgba(88,166,255,0.12); color: var(--blue); border: 1px solid rgba(88,166,255,0.3); }
+.btn-blue:hover { background: rgba(88,166,255,0.22); }
+.btn-green { background: linear-gradient(135deg,var(--green),#2d9e3f); color: #fff; box-shadow: 0 3px 12px rgba(63,185,80,0.3); }
+.btn-green:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(63,185,80,0.4); }
+.btn-big {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1a0f00;
+  font-size: 17px;
+  padding: 16px 48px;
+  border-radius: 14px;
+  font-weight: 900;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(240,180,41,0.35);
+  font-family: 'Noto Sans TC', sans-serif;
+  transition: all 0.15s;
+}
+.btn-big:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(240,180,41,0.5); }
+
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ===== SLOT INPUT ===== */
+.slot-config {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.slot-config label { font-size: 13px; color: var(--text2); }
+.slot-config input {
+  width: 100px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-family: 'Noto Sans TC', sans-serif;
+  text-align: center;
+}
+.slot-config input:focus { outline: none; border-color: var(--blue); }
+
+/* ===== CSV UPLOAD ===== */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 10px;
+}
+.upload-zone:hover { border-color: var(--border2); color: var(--text); }
+.upload-zone.drag { border-color: var(--blue); background: rgba(88,166,255,0.05); }
+
+/* ===== STATS ROW ===== */
+.stats-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.stat-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text2);
+}
+.stat-chip strong { color: var(--text); font-size: 18px; display: block; line-height: 1.2; }
+.stat-chip.warn strong { color: var(--red); }
+.stat-chip.ok strong { color: var(--green); }
+
+.err-box {
+  background: rgba(248,81,73,0.08);
+  border: 1px solid rgba(248,81,73,0.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 16px;
+  display: none;
+}
+
+.seed-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.seed-row input {
+  width: 200px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+}
+.seed-row input:focus { outline: none; border-color: var(--blue); }
+
+.start-center { text-align: center; padding: 10px 0; }
+
+/* ===== DRAW VIEW ===== */
+#drawView {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+.draw-wrap { width: 100%; max-width: 680px; text-align: center; }
+.draw-eyebrow {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(28px, 4vw, 48px);
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.draw-prog { font-size: 13px; color: var(--text2); letter-spacing: 0.1em; margin-bottom: 32px; }
+
+.machine {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 28px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.machine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% -20%, rgba(240,180,41,0.08), transparent 60%);
+  pointer-events: none;
+}
+.machine-label { font-size: 11px; letter-spacing: 0.2em; color: var(--text2); text-transform: uppercase; margin-bottom: 10px; }
+.machine-house {
+  font-size: clamp(32px, 6vw, 64px);
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 24px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.machine-arrow { font-size: 24px; color: var(--text3); margin-bottom: 18px; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 0%,100%{transform:translateY(0);opacity:.4} 50%{transform:translateY(7px);opacity:1} }
+.machine-slot {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.slot-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(56px, 11vw, 100px);
+  letter-spacing: 0.06em;
+  color: var(--text2);
+}
+.slot-num.spin { animation: spinAnim 0.07s linear infinite; }
+.slot-num.reveal {
+  color: var(--gold);
+  animation: popIn 0.45s cubic-bezier(.34,1.56,.64,1) forwards;
+  text-shadow: 0 0 32px rgba(240,180,41,0.5);
+}
+@keyframes spinAnim { 0%{opacity:1;transform:translateY(0)} 50%{opacity:.3;transform:translateY(-6px)} 100%{opacity:1;transform:translateY(0)} }
+@keyframes popIn { 0%{transform:scale(.4);opacity:0} 65%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+
+.draw-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn-reveal {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1a0f00;
+  font-size: 17px;
+  padding: 15px 44px;
+  border-radius: 14px;
+  font-weight: 900;
+  border: none;
+  cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif;
+  box-shadow: 0 4px 20px rgba(240,180,41,0.3);
+  transition: all 0.15s;
+}
+.btn-reveal:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(240,180,41,0.45); }
+.btn-reveal:disabled { opacity: .35; cursor: default; transform: none; }
+
+/* ===== RESULT VIEW ===== */
+#resultView { padding: 40px 16px 80px; }
+.result-page { max-width: 1100px; margin: 0 auto; }
+.result-banner {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.result-banner h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(36px, 6vw, 68px);
+  letter-spacing: 0.1em;
+  background: linear-gradient(135deg, var(--gold), #fff9d6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.result-banner p { font-size: 13px; color: var(--text2); letter-spacing: 0.1em; margin-top: 6px; }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.r-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cardIn 0.35s ease forwards;
+}
+@keyframes cardIn { to { opacity:1; transform:translateY(0); } }
+.r-card .r-slot {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 30px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.r-card .r-house { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.r-card .r-na { font-size: 20px; color: var(--red); }
+
+.result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ===== SEARCH VIEW ===== */
+#searchView { padding: 28px 16px 80px; }
+.search-inner { max-width: 700px; margin: 0 auto; }
+.search-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.search-box input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: var(--text);
+  font-size: 16px;
+  font-family: 'Noto Sans TC', sans-serif;
+}
+.search-box input:focus { outline: none; border-color: var(--blue); }
+.search-result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  text-align: center;
+}
+.sr-label { font-size: 12px; letter-spacing: 0.2em; color: var(--text2); text-transform: uppercase; margin-bottom: 10px; }
+.sr-house { font-size: 32px; font-weight: 900; color: var(--text); margin-bottom: 16px; }
+.sr-slot { font-family: 'Bebas Neue', sans-serif; font-size: 80px; color: var(--gold); letter-spacing: 0.06em; line-height: 1; text-shadow: 0 0 24px rgba(240,180,41,0.4); }
+.sr-na { font-size: 48px; color: var(--red); }
+.sr-empty { color: var(--text2); font-size: 15px; padding: 40px 0; }
+
+/* PRINT */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .tab-bar, .result-actions, .no-print { display: none !important; }
+  #resultView { display: block !important; padding: 0 !important; }
+  .result-banner h2 { -webkit-text-fill-color: #000 !important; color: #000 !important; font-size: 28px !important; }
+  .result-banner p { color: #666 !important; }
+  .result-grid { display: none !important; }
+  .print-only { display: block !important; }
+  .print-only table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .print-only th { background: #222 !important; color: #fff !important; padding: 8px 10px; text-align: left; }
+  .print-only td { padding: 7px 10px; border-bottom: 1px solid #ddd; }
+  .print-only tr:nth-child(even) td { background: #f8f8f8; }
+  .print-date { display: block !important; text-align:center; font-size:11px; color:#999; margin-top:20px; }
+}
+.print-only { display: none; }
+.print-date { display: none; }
+
+/* Confetti canvas */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>停車位抽籤工具 v2</h1>
-    <div class="subtitle">單一靜態 HTML 檔，手機與電腦瀏覽器都可直接開啟。</div>
 
-    <div class="card">
-      <div class="grid grid-2">
-        <div>
-          <label for="households">戶號名單（每行一戶）</label>
-          <textarea id="households" placeholder="例如：
-A1-01
-A1-02
-A2-01"></textarea>
-          <div class="row">
-            <button type="button" class="btn-secondary" id="demoBtn">載入示範資料</button>
-            <button type="button" class="btn-secondary" id="clearHouseholdsBtn">清空戶號</button>
-          </div>
+<div class="tab-bar">
+  <div class="tab-bar-inner">
+    <div class="tab-logo">機車位抽籤</div>
+    <div class="tab active" data-tab="setupView">⚙ 設定</div>
+    <div class="tab" data-tab="drawView" id="tabDraw" style="display:none">🎰 抽籤</div>
+    <div class="tab" data-tab="resultView" id="tabResult" style="display:none">📋 結果</div>
+    <div class="tab" data-tab="searchView" id="tabSearch" style="display:none">🔍 查詢</div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<!-- ======= SETUP VIEW ======= -->
+<div id="setupView" class="view active">
+<div class="page">
+
+  <!-- STEP 1: Households -->
+  <div class="section">
+    <div class="section-title">第一步：住戶名單</div>
+
+    <!-- Building generator -->
+    <div style="margin-bottom:18px;">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;">▸ 快速產生：選棟 → 設定樓層與戶別 → 按產生</div>
+      <div class="bldg-grid" id="bldgGrid"></div>
+
+      <div id="bldgSettings" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;display:none;">
+        <div style="font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.1em;margin-bottom:12px;" id="bldgSettingsTitle">A棟設定</div>
+        <div class="floor-row">
+          <label>樓層範圍</label>
+          <input type="number" class="floor-input" id="floorMin" value="1" min="1" max="15"> 樓 ～
+          <input type="number" class="floor-input" id="floorMax" value="15" min="1" max="15"> 樓
         </div>
-        <div>
-          <label for="slots">車位名單（每行一格）</label>
-          <textarea id="slots" placeholder="例如：
-B2-001
-B2-002
-B2-003"></textarea>
-          <div class="row">
-            <button type="button" class="btn-secondary" id="clearSlotsBtn">清空車位</button>
-          </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px;">選擇此棟有哪些戶別：</div>
+        <div class="unit-toggle-group" id="unitToggles"></div>
+        <div class="preview-badge" id="genPreview">將產生 <strong>0</strong> 筆</div>
+        <div class="row-btns">
+          <button class="btn-gen" onclick="generateBuilding()">產生並加入名單</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('bldgSettings').style.display='none'">收起</button>
         </div>
-      </div>
-
-      <div class="grid grid-2" style="margin-top:16px;">
-        <div>
-          <label for="seed">隨機種子（可空白）</label>
-          <input id="seed" type="text" placeholder="填整數可重現相同抽籤結果">
-          <div class="help">例如：20260423</div>
-        </div>
-        <div>
-          <label for="mode">抽籤模式</label>
-          <select id="mode">
-            <option value="slot-random">車位亂數分配給戶別</option>
-            <option value="house-random">戶別亂數排序後依車位順序配發</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <button type="button" id="drawBtn">開始抽籤</button>
-        <button type="button" class="btn-secondary" id="rerollBtn">重抽選取戶</button>
-        <button type="button" class="btn-export" id="exportBtn">匯出 CSV</button>
-        <button type="button" class="btn-secondary" id="saveBtn">儲存 JSON</button>
-        <button type="button" class="btn-secondary" id="loadBtn">載入 JSON</button>
-        <input type="file" id="jsonInput" class="hidden" accept=".json,application/json">
-      </div>
-
-      <div id="status" class="status">尚未抽籤。</div>
-    </div>
-
-    <div class="card">
-      <label>抽籤結果</label>
-      <div class="help">點一下表格列可選取，之後可按「重抽選取戶」。</div>
-      <div class="table-wrap" style="margin-top:10px;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:72px;">序號</th>
-              <th>戶號</th>
-              <th>車位</th>
-              <th style="width:96px;">狀態</th>
-            </tr>
-          </thead>
-          <tbody id="resultBody">
-            <tr><td colspan="4">目前沒有資料。</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
 
-    <div class="footer">本工具在本機瀏覽器執行，不需伺服器。</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
+      <div style="font-size:13px;color:var(--text2);">▸ 或直接貼上／上傳 CSV（每行一個戶號）</div>
+    </div>
+    <div class="upload-zone" id="hUploadZone" onclick="document.getElementById('hFileInput').click()">
+      📂 點此上傳 CSV / TXT，或拖曳檔案至此
+    </div>
+    <input type="file" id="hFileInput" accept=".csv,.txt" style="display:none">
+    <textarea id="householdsTA" placeholder="A1-1F&#10;A1-2F&#10;A2-1F&#10;…"></textarea>
+    <div class="row-btns">
+      <button class="btn btn-danger" onclick="document.getElementById('householdsTA').value='';updateStats()">清空</button>
+      <button class="btn btn-ghost" onclick="downloadTemplate('households')">下載範本</button>
+    </div>
   </div>
 
-  <script>
-    const householdsEl = document.getElementById('households');
-    const slotsEl = document.getElementById('slots');
-    const seedEl = document.getElementById('seed');
-    const modeEl = document.getElementById('mode');
-    const resultBody = document.getElementById('resultBody');
-    const statusEl = document.getElementById('status');
-    const jsonInput = document.getElementById('jsonInput');
+  <!-- STEP 2: Slots -->
+  <div class="section">
+    <div class="section-title">第二步：機車位清單</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">▸ 快速產生：輸入總數，自動產生 001, 002, 003…</div>
+    <div class="slot-config">
+      <label>機車位總數</label>
+      <input type="number" id="slotCount" value="531" min="1" max="9999">
+      <button class="btn-gen" onclick="generateSlots()">自動產生</button>
+    </div>
 
-    let results = [];
-    let selectedIndex = -1;
-    let allSlots = [];
+    <div style="font-size:13px;color:var(--text2);margin-bottom:6px;">▸ 或直接貼上／上傳 CSV</div>
+    <div class="upload-zone" id="sUploadZone" onclick="document.getElementById('sFileInput').click()">
+      📂 點此上傳 CSV / TXT，或拖曳檔案至此
+    </div>
+    <input type="file" id="sFileInput" accept=".csv,.txt" style="display:none">
+    <textarea id="slotsTA" placeholder="001&#10;002&#10;003&#10;…"></textarea>
+    <div class="row-btns">
+      <button class="btn btn-danger" onclick="document.getElementById('slotsTA').value='';updateStats()">清空</button>
+      <button class="btn btn-ghost" onclick="downloadTemplate('slots')">下載範本</button>
+    </div>
+  </div>
 
-    function parseLines(text){
-      return text.split(/\r?\n/).map(v => v.trim()).filter(Boolean);
-    }
+  <!-- STEP 3: Seed & Go -->
+  <div class="section">
+    <div class="section-title">第三步：確認並開始</div>
 
-    function findDuplicates(arr){
-      const map = {};
-      const dup = [];
-      for(const item of arr){
-        map[item] = (map[item] || 0) + 1;
-      }
-      for(const key in map){
-        if(map[key] > 1) dup.push(key);
-      }
-      return dup;
-    }
+    <div class="stats-row" id="statsRow">
+      <div class="stat-chip"><strong id="statH">0</strong>住戶數</div>
+      <div class="stat-chip"><strong id="statS">0</strong>車位數</div>
+      <div class="stat-chip" id="statDiff"><strong id="statDiffVal">—</strong>差額</div>
+    </div>
 
-    function hashString(str){
-      let h = 2166136261;
-      for(let i = 0; i < str.length; i++){
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
+    <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">隨機種子（選填，填整數可重現相同結果）</div>
+    <div class="seed-row" style="margin-bottom:20px;">
+      <input type="text" id="seedInput" placeholder="例：20260601，留空則每次不同">
+      <button class="btn btn-ghost" onclick="document.getElementById('seedInput').value=Math.floor(Math.random()*99999999)">隨機產生</button>
+    </div>
 
-    function seededRandom(seed){
-      let state = seed >>> 0;
-      return function(){
-        state += 0x6D2B79F5;
-        let t = state;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
+    <div id="errBox" class="err-box"></div>
+    <div class="start-center">
+      <button class="btn-big" onclick="startDraw()">開始抽籤 ▶</button>
+    </div>
+  </div>
 
-    function getRandomFn(seedText){
-      if(seedText === '') return Math.random;
-      return seededRandom(hashString(seedText));
-    }
+</div>
+</div>
 
-    function shuffle(arr, randFn){
-      const a = arr.slice();
-      for(let i = a.length - 1; i > 0; i--){
-        const j = Math.floor(randFn() * (i + 1));
-        const tmp = a[i];
-        a[i] = a[j];
-        a[j] = tmp;
-      }
-      return a;
-    }
+<!-- ======= DRAW VIEW ======= -->
+<div id="drawView" class="view">
+  <div class="draw-wrap">
+    <div class="draw-eyebrow">機車位抽籤</div>
+    <div class="draw-prog" id="drawProg">第 1 戶 / 共 ? 戶</div>
+    <div class="machine">
+      <div class="machine-label">現在抽籤</div>
+      <div class="machine-house" id="machineHouse">—</div>
+      <div class="machine-arrow">↓</div>
+      <div class="machine-slot">
+        <div class="slot-num" id="slotNum">???</div>
+      </div>
+    </div>
+    <div class="draw-btns">
+      <button class="btn-reveal" id="revealBtn" onclick="revealNext()">抽出車位</button>
+      <button class="btn btn-blue no-print" onclick="revealAll()" style="padding:13px 22px;font-size:14px;">全部抽完</button>
+      <button class="btn btn-ghost no-print" onclick="goSetup()" style="padding:13px 18px;font-size:13px;">← 重新設定</button>
+    </div>
+  </div>
+</div>
 
-    function setStatus(msg){
-      statusEl.textContent = msg;
-    }
+<!-- ======= RESULT VIEW ======= -->
+<div id="resultView" class="view">
+<div class="result-page">
+  <div class="result-banner">
+    <h2>抽籤結果公告</h2>
+    <p id="resultSub">—</p>
+  </div>
+  <div class="result-grid" id="resultGrid"></div>
+  <div class="result-actions no-print">
+    <button class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
+    <button class="btn btn-blue" onclick="exportCsv()">📥 下載 CSV</button>
+    <button class="btn btn-ghost" onclick="goSetup()">← 重新設定</button>
+  </div>
+  <div class="print-only">
+    <table><thead><tr><th>序號</th><th>戶號</th><th>機車位</th></tr></thead><tbody id="printBody"></tbody></table>
+  </div>
+  <div class="print-date" id="printDate"></div>
+</div>
+</div>
 
-    function escapeHtml(str){
-      return String(str)
-        .replace(/&/g,'&amp;')
-        .replace(/</g,'&lt;')
-        .replace(/>/g,'&gt;')
-        .replace(/"/g,'&quot;')
-        .replace(/'/g,'&#39;');
-    }
+<!-- ======= SEARCH VIEW ======= -->
+<div id="searchView" class="view">
+<div class="search-inner" style="padding-top:8px;">
+  <div class="section-title" style="margin-bottom:16px;">查詢住戶車位</div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="輸入戶號，例：A1-2F" oninput="doSearch()">
+  </div>
+  <div id="searchResult"><div class="search-result-card"><div class="sr-empty">請先完成抽籤，再輸入戶號查詢。</div></div></div>
+</div>
+</div>
 
-    function renderResults(){
-      if(results.length === 0){
-        resultBody.innerHTML = '<tr><td colspan="4">目前沒有資料。</td></tr>';
-        return;
-      }
+<script>
+// ===== Config =====
+const BUILDINGS = [
+  { id:'A', label:'A棟', floors:[1,15], units:[1,2,3,5,6], note:'5戶/層' },
+  { id:'B', label:'B棟', floors:[1,15], units:[1,2,3,5,6,7], note:'6戶/層' },
+  { id:'C', label:'C棟', floors:[1,15], units:[1,2,3,5,6,7], note:'6戶/層' },
+  { id:'D', label:'D棟', floors:[1,15], units:[1,2,3,5,6,7], note:'6戶/層' },
+  { id:'E', label:'E棟', floors:[1,15], units:[1,2,3,5,6,7], note:'6戶/層' },
+  { id:'F', label:'F棟', floors:[1,15], units:[1,2,3,5,6,7], note:'6戶/層' },
+];
 
-      let html = '';
-      for(let i = 0; i < results.length; i++){
-        const r = results[i];
-        html += '<tr data-index="' + i + '"' + (i === selectedIndex ? ' class="selected"' : '') + '>';
-        html += '<td>' + r.seq + '</td>';
-        html += '<td>' + escapeHtml(r.household) + '</td>';
-        html += '<td>' + escapeHtml(r.slot) + '</td>';
-        html += '<td>' + (r.slot === '未分配'
-          ? '<span class="tag warn">未分配</span>'
-          : '<span class="tag ok">已分配</span>') + '</td>';
-        html += '</tr>';
-      }
-      resultBody.innerHTML = html;
+let activeBldg = null;
+let bldgState = {};
+BUILDINGS.forEach(b => { bldgState[b.id] = { floors: [...b.floors], units: [...b.units] }; });
 
-      const rows = resultBody.querySelectorAll('tr[data-index]');
-      rows.forEach(row => {
-        row.addEventListener('click', function(){
-          selectedIndex = parseInt(this.getAttribute('data-index'), 10);
-          renderResults();
-        });
-      });
-    }
+// ===== State =====
+let households=[], slots=[], allSlots=[], results=[];
+let drawIdx=0, spinning=false, spinTimer=null;
 
-    function runDraw(){
-      const households = parseLines(householdsEl.value);
-      const slots = parseLines(slotsEl.value);
-      const seedText = seedEl.value.trim();
+// ===== TABS =====
+document.querySelectorAll('.tab[data-tab]').forEach(t => {
+  t.addEventListener('click', () => {
+    const tid = t.getAttribute('data-tab');
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById(tid).classList.add('active');
+  });
+});
+function showTab(id) {
+  document.querySelectorAll('.tab[data-tab]').forEach(t=>{
+    t.classList.toggle('active', t.getAttribute('data-tab')===id);
+  });
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
 
-      if(households.length === 0){
-        alert('請先輸入戶號名單。');
-        return;
-      }
-      if(slots.length === 0){
-        alert('請先輸入車位名單。');
-        return;
-      }
+// ===== Building cards =====
+function initBldgGrid() {
+  const grid = document.getElementById('bldgGrid');
+  grid.innerHTML = '';
+  BUILDINGS.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'bldg-card';
+    el.id = 'bldgCard_'+b.id;
+    const s = bldgState[b.id];
+    const count = (s.floors[1]-s.floors[0]+1) * s.units.length;
+    el.innerHTML = `<div class="bldg-name">${b.label}</div><div class="bldg-info">${b.note}</div><div class="bldg-count">${count} 戶</div>`;
+    el.addEventListener('click', () => openBldgSettings(b.id));
+    grid.appendChild(el);
+  });
+}
 
-      const dupHouseholds = findDuplicates(households);
-      const dupSlots = findDuplicates(slots);
+function openBldgSettings(id) {
+  activeBldg = id;
+  const b = BUILDINGS.find(x=>x.id===id);
+  const s = bldgState[id];
+  document.getElementById('bldgSettingsTitle').textContent = b.label + ' 設定';
+  document.getElementById('floorMin').value = s.floors[0];
+  document.getElementById('floorMax').value = s.floors[1];
 
-      if(dupHouseholds.length || dupSlots.length){
-        let msg = '';
-        if(dupHouseholds.length) msg += '戶號重複：' + dupHouseholds.join('、') + '\n';
-        if(dupSlots.length) msg += '車位重複：' + dupSlots.join('、');
-        alert(msg);
-        return;
-      }
-
-      if(seedText !== '' && !/^-?\d+$/.test(seedText)){
-        alert('隨機種子請填整數，或留空。');
-        return;
-      }
-
-      const randFn = getRandomFn(seedText);
-      const mode = modeEl.value;
-      allSlots = slots.slice();
-      selectedIndex = -1;
-      results = [];
-
-      if(mode === 'slot-random'){
-        const shuffledSlots = shuffle(slots, randFn);
-        households.forEach((household, idx) => {
-          results.push({
-            seq: idx + 1,
-            household: household,
-            slot: idx < shuffledSlots.length ? shuffledSlots[idx] : '未分配'
-          });
-        });
-      } else {
-        const shuffledHouseholds = shuffle(households, randFn);
-        shuffledHouseholds.forEach((household, idx) => {
-          results.push({
-            seq: idx + 1,
-            household: household,
-            slot: idx < slots.length ? slots[idx] : '未分配'
-          });
-        });
-      }
-
-      const assigned = results.filter(r => r.slot !== '未分配').length;
-      setStatus('抽籤完成。\n共 ' + households.length + ' 戶，已分配 ' + assigned + ' 格車位，未分配 ' + (households.length - assigned) + ' 戶。');
-      renderResults();
-    }
-
-    function rerollSelected(){
-      if(results.length === 0){
-        alert('目前沒有抽籤結果。');
-        return;
-      }
-      if(selectedIndex < 0 || selectedIndex >= results.length){
-        alert('請先選取一筆要重抽的戶別。');
-        return;
-      }
-
-      const current = results[selectedIndex];
-      const usedSlots = new Set();
-      results.forEach((r, idx) => {
-        if(idx !== selectedIndex && r.slot !== '未分配'){
-          usedSlots.add(r.slot);
-        }
-      });
-
-      const available = allSlots.filter(slot => !usedSlots.has(slot));
-      if(available.length === 0){
-        alert('目前沒有可用車位可重抽。');
-        return;
-      }
-
-      let randFn = Math.random;
-      const seedText = seedEl.value.trim();
-      if(seedText !== ''){
-        randFn = getRandomFn(seedText + '_' + Date.now());
-      }
-
-      const picked = available[Math.floor(randFn() * available.length)];
-      const oldSlot = current.slot;
-      current.slot = picked;
-      renderResults();
-      setStatus('已重抽。\n戶號：' + current.household + '\n原車位：' + oldSlot + '\n新車位：' + picked);
-    }
-
-    function csvCell(v){
-      const s = String(v == null ? '' : v);
-      if(/[",\r\n]/.test(s)){
-        return '"' + s.replace(/"/g, '""') + '"';
-      }
-      return s;
-    }
-
-    function exportCsv(){
-      if(results.length === 0){
-        alert('目前沒有資料可匯出。');
-        return;
-      }
-      const rows = [['序號','戶號','車位','狀態']];
-      results.forEach(r => {
-        rows.push([r.seq, r.household, r.slot, r.slot === '未分配' ? '未分配' : '已分配']);
-      });
-      const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
-      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '停車位抽籤結果_v2.csv';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function saveJson(){
-      const data = {
-        version: 2,
-        householdsText: householdsEl.value,
-        slotsText: slotsEl.value,
-        seed: seedEl.value,
-        mode: modeEl.value,
-        results: results
-      };
-      const text = JSON.stringify(data, null, 2);
-      const blob = new Blob([text], {type:'application/json;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '停車位抽籤專案_v2.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function loadJsonFile(file){
-      const reader = new FileReader();
-      reader.onload = function(){
-        try{
-          const data = JSON.parse(reader.result);
-          householdsEl.value = data.householdsText || '';
-          slotsEl.value = data.slotsText || '';
-          seedEl.value = data.seed || '';
-          modeEl.value = data.mode || 'slot-random';
-          results = Array.isArray(data.results) ? data.results : [];
-          allSlots = parseLines(slotsEl.value);
-          selectedIndex = -1;
-          renderResults();
-          setStatus('已載入 JSON 專案。');
-        }catch(e){
-          alert('JSON 載入失敗，檔案格式不正確。');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    document.getElementById('demoBtn').addEventListener('click', function(){
-      householdsEl.value = ['A1-01','A1-02','A1-03','A1-05','A2-01','B1-02'].join('\n');
-      slotsEl.value = ['B2-001','B2-002','B2-003','B2-005'].join('\n');
-      seedEl.value = '20260423';
-      modeEl.value = 'slot-random';
-      setStatus('已載入示範資料。');
+  const toggles = document.getElementById('unitToggles');
+  toggles.innerHTML = '';
+  for (let u=1; u<=8; u++) {
+    const el = document.createElement('div');
+    el.className = 'unit-toggle' + (s.units.includes(u) ? ' on' : '');
+    el.textContent = u;
+    el.addEventListener('click', () => {
+      el.classList.toggle('on');
+      updateGenPreview();
     });
+    toggles.appendChild(el);
+  }
+  document.getElementById('bldgSettings').style.display = 'block';
+  document.querySelectorAll('.bldg-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('bldgCard_'+id).classList.add('selected');
+  updateGenPreview();
+}
 
-    document.getElementById('clearHouseholdsBtn').addEventListener('click', function(){
-      householdsEl.value = '';
-    });
+function updateGenPreview() {
+  const fMin = parseInt(document.getElementById('floorMin').value)||1;
+  const fMax = parseInt(document.getElementById('floorMax').value)||15;
+  const units = Array.from(document.querySelectorAll('.unit-toggle.on')).map(el=>parseInt(el.textContent));
+  const count = Math.max(0, fMax-fMin+1) * units.length;
+  document.getElementById('genPreview').innerHTML = `將產生 <strong>${count}</strong> 筆`;
+}
 
-    document.getElementById('clearSlotsBtn').addEventListener('click', function(){
-      slotsEl.value = '';
-    });
+document.getElementById('floorMin').addEventListener('input', updateGenPreview);
+document.getElementById('floorMax').addEventListener('input', updateGenPreview);
 
-    document.getElementById('drawBtn').addEventListener('click', runDraw);
-    document.getElementById('rerollBtn').addEventListener('click', rerollSelected);
-    document.getElementById('exportBtn').addEventListener('click', exportCsv);
-    document.getElementById('saveBtn').addEventListener('click', saveJson);
-    document.getElementById('loadBtn').addEventListener('click', function(){
-      jsonInput.value = '';
-      jsonInput.click();
-    });
+function generateBuilding() {
+  if (!activeBldg) return;
+  const fMin = parseInt(document.getElementById('floorMin').value)||1;
+  const fMax = parseInt(document.getElementById('floorMax').value)||15;
+  const units = Array.from(document.querySelectorAll('.unit-toggle.on')).map(el=>parseInt(el.textContent));
 
-    jsonInput.addEventListener('change', function(e){
-      const file = e.target.files && e.target.files[0];
-      if(file) loadJsonFile(file);
+  if (units.length===0) { alert('請至少選擇一個戶別。'); return; }
+  if (fMin>fMax) { alert('樓層範圍有誤。'); return; }
+
+  bldgState[activeBldg].floors = [fMin, fMax];
+  bldgState[activeBldg].units = units;
+
+  const lines = [];
+  for (let f=fMin; f<=fMax; f++) {
+    units.forEach(u => lines.push(`${activeBldg}${u}-${f}F`));
+  }
+
+  const ta = document.getElementById('householdsTA');
+  const existing = ta.value.trim();
+  // Remove old lines for this building
+  const filtered = existing ? existing.split(/\r?\n/).filter(l => !l.startsWith(activeBldg+'-') && !new RegExp(`^${activeBldg}\\d`).test(l)) : [];
+  ta.value = [...filtered, ...lines].join('\n');
+
+  // Update card count
+  const card = document.getElementById('bldgCard_'+activeBldg);
+  card.querySelector('.bldg-count').textContent = lines.length + ' 戶';
+
+  document.getElementById('bldgSettings').style.display='none';
+  updateStats();
+}
+
+// ===== Slot generator =====
+function generateSlots() {
+  const n = parseInt(document.getElementById('slotCount').value)||531;
+  const lines = [];
+  for (let i=1;i<=n;i++) lines.push(String(i).padStart(3,'0'));
+  document.getElementById('slotsTA').value = lines.join('\n');
+  updateStats();
+}
+
+// ===== Stats =====
+function parseLines(ta) {
+  return document.getElementById(ta).value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+}
+function updateStats() {
+  const h = parseLines('householdsTA').length;
+  const s = parseLines('slotsTA').length;
+  document.getElementById('statH').textContent = h;
+  document.getElementById('statS').textContent = s;
+  const diff = s - h;
+  const chip = document.getElementById('statDiff');
+  const val = document.getElementById('statDiffVal');
+  val.textContent = diff===0 ? '剛好' : (diff>0 ? '+'+diff+' 多餘' : diff+' 不足');
+  chip.className = 'stat-chip' + (diff<0?' warn':' ok');
+}
+document.getElementById('householdsTA').addEventListener('input', updateStats);
+document.getElementById('slotsTA').addEventListener('input', updateStats);
+
+// ===== File upload =====
+function setupUpload(zoneId, inputId, taId) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  input.addEventListener('change', e => {
+    if (e.target.files[0]) readFile(e.target.files[0], taId);
+  });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag');
+    if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0], taId);
+  });
+}
+function readFile(file, taId) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+    document.getElementById(taId).value = lines.join('\n');
+    updateStats();
+  };
+  reader.readAsText(file, 'utf-8');
+}
+setupUpload('hUploadZone','hFileInput','householdsTA');
+setupUpload('sUploadZone','sFileInput','slotsTA');
+
+// ===== Template download =====
+function downloadTemplate(type) {
+  let content, filename;
+  if (type==='households') {
+    content = 'A1-1F\nA1-2F\nA2-1F\nB1-1F\n（每行一個戶號）\n';
+    filename = '住戶名單範本.csv';
+  } else {
+    content = '001\n002\n003\n（每行一個機車位編號）\n';
+    filename = '機車位範本.csv';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'}));
+  a.download = filename;
+  a.click();
+}
+
+// ===== RNG =====
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return h>>>0; }
+function seededRng(seed){ let s=seed>>>0; return ()=>{ s+=0x6D2B79F5; let t=s; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function shuffle(arr,rng){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// ===== Start =====
+function showErr(msg){const e=document.getElementById('errBox');e.style.display='block';e.textContent=msg;}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+
+function startDraw() {
+  hideErr();
+  households = parseLines('householdsTA');
+  allSlots   = parseLines('slotsTA');
+  const seedTxt = document.getElementById('seedInput').value.trim();
+
+  if (!households.length) { showErr('請先輸入住戶名單！'); return; }
+  if (!allSlots.length)   { showErr('請先輸入機車位清單！'); return; }
+
+  const dupH = findDup(households), dupS = findDup(allSlots);
+  if (dupH.length){ showErr('住戶重複：'+dupH.slice(0,5).join('、')+(dupH.length>5?'…':'')); return; }
+  if (dupS.length){ showErr('車位重複：'+dupS.slice(0,5).join('、')+(dupS.length>5?'…':'')); return; }
+
+  const rng = seedTxt ? seededRng(hashStr(seedTxt)) : Math.random;
+  slots = shuffle(allSlots, rng);
+  while (slots.length < households.length) slots.push('未分配');
+
+  results=[]; drawIdx=0;
+  document.getElementById('tabDraw').style.display='';
+  document.getElementById('revealBtn').disabled=false;
+  document.getElementById('slotNum').className='slot-num';
+  document.getElementById('slotNum').textContent='???';
+  updateDrawUI();
+  showTab('drawView');
+}
+
+function findDup(arr){ const m={},d=[]; arr.forEach(v=>m[v]=(m[v]||0)+1); for(const k in m)if(m[k]>1)d.push(k); return d; }
+
+function updateDrawUI() {
+  const total = households.length;
+  if (drawIdx>=total) {
+    document.getElementById('drawProg').textContent='全部抽籤完成！';
+    document.getElementById('machineHouse').textContent='—';
+    document.getElementById('slotNum').textContent='✓';
+    document.getElementById('slotNum').className='slot-num reveal';
+    document.getElementById('revealBtn').disabled=true;
+    setTimeout(showResults, 1000);
+    return;
+  }
+  document.getElementById('drawProg').textContent=`第 ${drawIdx+1} 戶 ／ 共 ${total} 戶`;
+  document.getElementById('machineHouse').textContent=households[drawIdx];
+  document.getElementById('slotNum').textContent='???';
+  document.getElementById('slotNum').className='slot-num';
+  document.getElementById('revealBtn').disabled=false;
+}
+
+function revealNext() {
+  if (spinning || drawIdx>=households.length) return;
+  spinning=true;
+  document.getElementById('revealBtn').disabled=true;
+  const el = document.getElementById('slotNum');
+  const final = slots[drawIdx];
+  let ticks=0, total=24;
+  el.className='slot-num spin';
+  spinTimer=setInterval(()=>{
+    ticks++;
+    el.textContent = allSlots[Math.floor(Math.random()*allSlots.length)]||'???';
+    if(ticks>=total){
+      clearInterval(spinTimer);
+      el.textContent=final;
+      el.className='slot-num reveal';
+      results.push({seq:drawIdx+1,household:households[drawIdx],slot:final});
+      drawIdx++;
+      boom();
+      spinning=false;
+      setTimeout(updateDrawUI, 850);
+    }
+  }, 75);
+}
+
+function revealAll() {
+  clearInterval(spinTimer); spinning=false;
+  while(drawIdx<households.length){
+    results.push({seq:drawIdx+1,household:households[drawIdx],slot:slots[drawIdx]});
+    drawIdx++;
+  }
+  showResults();
+}
+
+function goSetup() {
+  clearInterval(spinTimer); spinning=false;
+  showTab('setupView');
+}
+
+// ===== Confetti =====
+function boom() {
+  const cv=document.getElementById('fx');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const ctx=cv.getContext('2d');
+  const colors=['#f0b429','#d97706','#58a6ff','#3fb950','#f472b6','#ffffff'];
+  const pieces=Array.from({length:55},()=>({
+    x:innerWidth/2+(Math.random()-.5)*400,
+    y:innerHeight*.55,
+    vx:(Math.random()-.5)*11,vy:-(Math.random()*13+5),
+    c:colors[Math.floor(Math.random()*colors.length)],
+    s:Math.random()*7+3,r:Math.random()*360,rv:(Math.random()-.5)*12,life:1
+  }));
+  let raf;
+  (function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.38;p.r+=p.rv;p.life-=0.014;
+      if(p.life>0){alive=true;ctx.save();ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);ctx.restore();}
     });
-  </script>
+    if(alive)raf=requestAnimationFrame(draw); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+// ===== Results =====
+function showResults() {
+  document.getElementById('tabResult').style.display='';
+  document.getElementById('tabSearch').style.display='';
+  const assigned=results.filter(r=>r.slot!=='未分配').length;
+  document.getElementById('resultSub').textContent=`共 ${results.length} 戶，已分配 ${assigned} 格，未分配 ${results.length-assigned} 戶`;
+  const grid=document.getElementById('resultGrid');
+  const pb=document.getElementById('printBody');
+  grid.innerHTML=''; pb.innerHTML='';
+  results.forEach((r,i)=>{
+    const c=document.createElement('div');
+    c.className='r-card';
+    c.style.animationDelay=(i*30)+'ms';
+    c.innerHTML=r.slot==='未分配'
+      ?`<div class="r-na">✕</div><div class="r-house">${r.household}</div>`
+      :`<div class="r-slot">${r.slot}</div><div class="r-house">${r.household}</div>`;
+    grid.appendChild(c);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.seq}</td><td>${r.household}</td><td>${r.slot}</td>`;
+    pb.appendChild(tr);
+  });
+  const now=new Date();
+  document.getElementById('printDate').textContent=`抽籤日期：${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}　時間：${now.toLocaleTimeString('zh-TW')}`;
+  showTab('resultView');
+  setTimeout(boom,300); setTimeout(boom,700);
+}
+
+// ===== CSV Export =====
+function exportCsv(){
+  if(!results.length)return;
+  const rows=[['序號','戶號','機車位']];
+  results.forEach(r=>rows.push([r.seq,r.household,r.slot]));
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>{const s=String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='機車位抽籤結果.csv';
+  a.click();
+}
+
+// ===== Search =====
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim();
+  const el=document.getElementById('searchResult');
+  if(!results.length){el.innerHTML='<div class="search-result-card"><div class="sr-empty">請先完成抽籤。</div></div>';return;}
+  if(!q){el.innerHTML='<div class="search-result-card"><div class="sr-empty">請輸入戶號查詢。</div></div>';return;}
+  const r=results.find(x=>x.household===q||x.household.toLowerCase()===q.toLowerCase());
+  if(!r){el.innerHTML=`<div class="search-result-card"><div class="sr-empty">找不到「${q}」，請確認戶號格式。</div></div>`;return;}
+  el.innerHTML=r.slot==='未分配'
+    ?`<div class="search-result-card"><div class="sr-label">戶號</div><div class="sr-house">${r.household}</div><div class="sr-na">未分配</div></div>`
+    :`<div class="search-result-card"><div class="sr-label">戶號</div><div class="sr-house">${r.household}</div><div class="sr-label" style="margin-top:12px;">機車位號碼</div><div class="sr-slot">${r.slot}</div></div>`;
+}
+
+// ===== Init =====
+initBldgGrid();
+generateSlots();
+updateStats();
+</script>
 </body>
 </html>
